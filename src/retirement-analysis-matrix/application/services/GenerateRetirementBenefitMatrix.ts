@@ -21,7 +21,7 @@ export function generateRetirementBenefitMatrix(
 
   const matrix = calculateRetirementBenefitMatrix(
     request.estimates,
-    request.projectionEndAge,
+    request.expectedLifeExpectancyAge,
   );
 
   return {

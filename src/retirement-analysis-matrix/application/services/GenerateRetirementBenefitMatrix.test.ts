@@ -35,7 +35,7 @@ function expectFailure(response: GenerateRetirementBenefitMatrixResponse) {
 describe('GenerateRetirementBenefitMatrix', () => {
   it('returns a retirement benefit matrix generated from the request', () => {
     const request: GenerateRetirementBenefitMatrixRequest = {
-      projectionEndAge: 70,
+      expectedLifeExpectancyAge: 70,
       estimates: createCompleteEstimateSet([
         1500, 1600, 1700, 1800, 1900, 2000, 2100, 2200, 2300,
       ]),
@@ -50,7 +50,7 @@ describe('GenerateRetirementBenefitMatrix', () => {
 
   it('returns a retirement benefit matrix when estimates are valid', () => {
     const request: GenerateRetirementBenefitMatrixRequest = {
-      projectionEndAge: 70,
+      expectedLifeExpectancyAge: 70,
       estimates: createCompleteEstimateSet(),
     };
 
@@ -62,7 +62,7 @@ describe('GenerateRetirementBenefitMatrix', () => {
 
   it('throws when retirement benefit estimates are invalid', () => {
     const request: GenerateRetirementBenefitMatrixRequest = {
-      projectionEndAge: 70,
+      expectedLifeExpectancyAge: 70,
       estimates: createCompleteEstimateSet([
         2000, 1900, 2200, 2300, 2400, 2500, 2600, 2700, 2800,
       ]),
@@ -75,7 +75,7 @@ describe('GenerateRetirementBenefitMatrix', () => {
 
   it('throws when projection end age is below the minimum claiming age', () => {
     const request: GenerateRetirementBenefitMatrixRequest = {
-      projectionEndAge: MINIMUM_CLAIMING_AGE - 1,
+      expectedLifeExpectancyAge: MINIMUM_CLAIMING_AGE - 1,
       estimates: createCompleteEstimateSet(),
     };
 
@@ -88,7 +88,7 @@ describe('GenerateRetirementBenefitMatrix', () => {
 
   it('throws when a monthly benefit amount is invalid', () => {
     const request: GenerateRetirementBenefitMatrixRequest = {
-      projectionEndAge: 62,
+      expectedLifeExpectancyAge: 62,
       estimates: createCompleteEstimateSet([
         MINIMUM_BENEFIT_AMOUNT - 0.01,
         2100,

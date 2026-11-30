@@ -4,7 +4,7 @@ import {
   MAX_REASONABLE_BENEFIT_AMOUNT,
   isProjectionEndAgeValid,
   isBenefitAmountValid,
-  MAXIMUM_REASONABLE_CLAIMING_AGE,
+  MAXIMUM_CLAIMING_AGE,
 } from '../../domain/rules/BenefitRules';
 import type { GenerateRetirementBenefitMatrixRequest } from '../models/GenerateRetirementBenefitMatrixModels';
 
@@ -16,15 +16,14 @@ export function validateGenerateRetirementBenefitMatrixRequest(
   const errors: string[] = [];
 
   // Request-level validation.
-  if (!isProjectionEndAgeValid(request.projectionEndAge)) {
+  if (!isProjectionEndAgeValid(request.expectedLifeExpectancyAge)) {
     errors.push(`Projection end age must be at least ${MINIMUM_CLAIMING_AGE}.`);
   }
 
-  const expectedEstimateCount =
-    MAXIMUM_REASONABLE_CLAIMING_AGE - MINIMUM_CLAIMING_AGE + 1;
+  const expectedEstimateCount = MAXIMUM_CLAIMING_AGE - MINIMUM_CLAIMING_AGE + 1;
   if (request.estimates.length !== expectedEstimateCount) {
     errors.push(
-      `Retirement benefit estimates must be provided for all claiming ages from ${MINIMUM_CLAIMING_AGE} through ${MAXIMUM_REASONABLE_CLAIMING_AGE}.`,
+      `Retirement benefit estimates must be provided for all claiming ages from ${MINIMUM_CLAIMING_AGE} through ${MAXIMUM_CLAIMING_AGE}.`,
     );
   }
 
@@ -39,7 +38,7 @@ export function validateGenerateRetirementBenefitMatrixRequest(
       );
     }
 
-    if (request.projectionEndAge < currentEstimate.age) {
+    if (request.expectedLifeExpectancyAge < currentEstimate.age) {
       errors.push(
         `Projection end age must be greater than or equal to claiming age ${currentEstimate.age}.`,
       );

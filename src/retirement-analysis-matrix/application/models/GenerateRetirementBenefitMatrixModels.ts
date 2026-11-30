@@ -5,7 +5,7 @@ import type {
 } from '../../domain/models/RetirementBenefitModels';
 
 export interface GenerateRetirementBenefitMatrixRequest {
-  projectionEndAge: Age;
+  expectedLifeExpectancyAge: Age;
   estimates: PersonalizedMonthlyRetirementBenefitEstimate[];
 }
 

@@ -25,7 +25,7 @@ export function RetirementBenefitMatrixTable({
         <table border={1}>
           <thead>
             <tr>
-              <th>Projection Age</th>
+              <th>Age / Claiming Age</th>
 
               {projections.map((projection) => (
                 <th key={projection.claimingAge}>{projection.claimingAge}</th>
@@ -34,30 +34,54 @@ export function RetirementBenefitMatrixTable({
           </thead>
 
           <tbody>
-            {projectionAges.map((projectionAge) => (
-              <tr key={projectionAge}>
-                <td>{projectionAge}</td>
-
-                {projections.map((projection) => {
-                  const value =
+            {projectionAges.map((projectionAge) => {
+              const valuesForAge = projections
+                .map(
+                  (projection) =>
                     projection.cumulativeBenefitAmountByAge[
                       Number(projectionAge)
-                    ];
+                    ],
+                )
+                .filter((value): value is number => value !== undefined);
 
-                  return (
-                    <td key={projection.claimingAge}>
-                      {value === undefined
-                        ? ''
-                        : value.toLocaleString('en-US', {
-                            style: 'currency',
-                            currency: 'USD',
-                            maximumFractionDigits: 0,
-                          })}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
+              const maximumValue = Math.max(...valuesForAge);
+
+              return (
+                <tr key={projectionAge}>
+                  <td>{projectionAge}</td>
+
+                  {projections.map((projection) => {
+                    const value =
+                      projection.cumulativeBenefitAmountByAge[
+                        Number(projectionAge)
+                      ];
+
+                    const isOptimalStrategy =
+                      value !== undefined && value === maximumValue;
+
+                    return (
+                      <td
+                        key={projection.claimingAge}
+                        style={{
+                          backgroundColor: isOptimalStrategy
+                            ? '#90EE90'
+                            : undefined,
+                          fontWeight: isOptimalStrategy ? 'bold' : undefined,
+                        }}
+                      >
+                        {value === undefined
+                          ? ''
+                          : value.toLocaleString('en-US', {
+                              style: 'currency',
+                              currency: 'USD',
+                              maximumFractionDigits: 0,
+                            })}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

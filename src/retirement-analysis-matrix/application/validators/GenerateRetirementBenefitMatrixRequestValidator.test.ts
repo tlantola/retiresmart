@@ -14,7 +14,7 @@ import { createCompleteEstimateSet } from '../testFixtures/GenerateRetirementBen
 describe('GenerateRetirementBenefitMatrixRequestValidator', () => {
   it('rejects estimates when a later claiming age has a lower monthly benefit amount', () => {
     const request: GenerateRetirementBenefitMatrixRequest = {
-      projectionEndAge: 90,
+      expectedLifeExpectancyAge: 90,
       estimates: createCompleteEstimateSet([
         2000, 1900, 2200, 2300, 2400, 2500, 2600, 2700, 2800,
       ]),
@@ -31,7 +31,7 @@ describe('GenerateRetirementBenefitMatrixRequestValidator', () => {
 
   it('accepts estimates when monthly benefit amounts increase with claiming age', () => {
     const request: GenerateRetirementBenefitMatrixRequest = {
-      projectionEndAge: 90,
+      expectedLifeExpectancyAge: 90,
       estimates: createCompleteEstimateSet(),
     };
 
@@ -42,7 +42,7 @@ describe('GenerateRetirementBenefitMatrixRequestValidator', () => {
 
   it('accepts estimates when adjacent claiming ages have equal monthly benefit amounts', () => {
     const request: GenerateRetirementBenefitMatrixRequest = {
-      projectionEndAge: 90,
+      expectedLifeExpectancyAge: 90,
       estimates: createCompleteEstimateSet([
         2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000,
       ]),
@@ -55,7 +55,7 @@ describe('GenerateRetirementBenefitMatrixRequestValidator', () => {
 
   it('rejects benefit amounts below the minimum allowed amount', () => {
     const request: GenerateRetirementBenefitMatrixRequest = {
-      projectionEndAge: 90,
+      expectedLifeExpectancyAge: 90,
       estimates: createCompleteEstimateSet([
         MINIMUM_BENEFIT_AMOUNT - 0.01,
         2100,
@@ -80,7 +80,7 @@ describe('GenerateRetirementBenefitMatrixRequestValidator', () => {
 
   it('rejects benefit amounts above the maximum allowed amount', () => {
     const request: GenerateRetirementBenefitMatrixRequest = {
-      projectionEndAge: 90,
+      expectedLifeExpectancyAge: 90,
       estimates: createCompleteEstimateSet([
         MAX_REASONABLE_BENEFIT_AMOUNT + 0.01,
         2100,
@@ -105,7 +105,7 @@ describe('GenerateRetirementBenefitMatrixRequestValidator', () => {
 
   it('rejects projection end ages below the minimum claiming age', () => {
     const request: GenerateRetirementBenefitMatrixRequest = {
-      projectionEndAge: MINIMUM_CLAIMING_AGE - 1,
+      expectedLifeExpectancyAge: MINIMUM_CLAIMING_AGE - 1,
       estimates: createCompleteEstimateSet(),
     };
 
@@ -120,7 +120,7 @@ describe('GenerateRetirementBenefitMatrixRequestValidator', () => {
 
   it('rejects projection end ages below later claiming ages in a complete estimate set', () => {
     const request: GenerateRetirementBenefitMatrixRequest = {
-      projectionEndAge: MINIMUM_CLAIMING_AGE,
+      expectedLifeExpectancyAge: MINIMUM_CLAIMING_AGE,
       estimates: createCompleteEstimateSet(),
     };
 
@@ -130,5 +130,18 @@ describe('GenerateRetirementBenefitMatrixRequestValidator', () => {
     expect(result.errors).toContain(
       'Projection end age must be greater than or equal to claiming age 63.',
     );
+  });
+
+  it('rejects benefit amounts when they are zero', () => {
+    const request: GenerateRetirementBenefitMatrixRequest = {
+      expectedLifeExpectancyAge: 80,
+      estimates: createCompleteEstimateSet([
+        0, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800,
+      ]),
+    };
+
+    const result = validateGenerateRetirementBenefitMatrixRequest(request);
+
+    expect(result.isValid).toBe(false);
   });
 });
