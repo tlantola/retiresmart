@@ -4,11 +4,29 @@
   color: #172a35;
 }
 
+.advantage-app__header {
+  width: min(100% - 2rem, 100rem);
+  margin: 0 auto;
+  padding: 1.5rem 0 0.75rem;
+}
+
+.advantage-app__header h1 {
+  margin: 0;
+  color: #15384a;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+}
+
+.advantage-app__header p {
+  margin: 0.4rem 0 0;
+  color: #526873;
+}
+
 .advantage-app__navigation {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  padding: 1rem clamp(1rem, 4vw, 3rem);
+  padding: 0.75rem 1rem;
+  border-radius: 0.65rem;
   background: #15384a;
 }
 
@@ -31,18 +49,34 @@
 }
 
 .advantage-app__navigation button:focus-visible,
-.advantage-page button:focus-visible,
-.advantage-page input:focus-visible,
-.advantage-page select:focus-visible,
+.advantage-inputs button:focus-visible,
+.advantage-inputs input:focus-visible,
+.advantage-settings button:focus-visible,
+.advantage-settings input:focus-visible,
+.advantage-settings select:focus-visible,
 .advantage-table-scroll:focus-visible {
   outline: 3px solid #d78924;
   outline-offset: 3px;
 }
 
 .advantage-app__content {
-  width: min(100% - 2rem, 76rem);
+  min-width: 0;
+}
+
+.advantage-app__layout {
+  display: grid;
+  grid-template-columns: minmax(17rem, 3fr) minmax(0, 7fr);
+  align-items: start;
+  gap: clamp(1rem, 2vw, 2rem);
+  width: min(100% - 2rem, 100rem);
   margin: 0 auto;
-  padding: clamp(1.25rem, 4vw, 3rem) 0;
+  padding: 1rem 0 2rem;
+}
+
+.advantage-app__analysis {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
 }
 
 .advantage-page {
@@ -54,7 +88,7 @@
   max-width: 54rem;
 }
 
-.advantage-page__heading h1 {
+.advantage-page__heading h2 {
   margin: 0.25rem 0 0.75rem;
   color: #15384a;
   font-size: clamp(2rem, 4vw, 3rem);
@@ -88,9 +122,19 @@
   box-shadow: 0 0.25rem 1rem rgb(21 56 74 / 5%);
 }
 
-.advantage-settings h2,
-.advantage-results h2,
-.advantage-errors h2 {
+.advantage-inputs {
+  min-width: 0;
+}
+
+.advantage-inputs > h2 {
+  margin: 0 0 1rem;
+  color: #15384a;
+  font-size: 1.25rem;
+}
+
+.advantage-settings h3,
+.advantage-results h3,
+.advantage-errors h3 {
   margin: 0 0 1rem;
   color: #15384a;
   font-size: 1.25rem;
@@ -172,40 +216,44 @@
   font-size: 0.95rem;
 }
 
-.advantage-page form {
+.advantage-inputs form {
   display: grid;
   gap: 1rem;
 }
 
-.advantage-page form h3 {
+.advantage-inputs form h3 {
   margin: 0;
   color: #15384a;
   font-size: 1.25rem;
 }
 
-.advantage-page form > div:first-of-type {
+.advantage-inputs form > div:first-of-type {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
 }
 
-.advantage-page form > div:first-of-type > div {
+.advantage-inputs form > div:first-of-type > div {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 7rem);
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.advantage-inputs form > div:last-of-type {
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 0.35rem;
 }
 
-.advantage-page form > div:last-of-type {
-  display: grid;
-  max-width: 22rem;
-  gap: 0.35rem;
-}
-
-.advantage-page form label {
+.advantage-inputs form label {
   color: #344f5b;
   font-weight: 600;
 }
 
-.advantage-page form input {
+.advantage-inputs form input {
+  box-sizing: border-box;
+  width: 100%;
   min-height: 2.5rem;
   padding: 0.4rem 0.65rem;
   border: 1px solid #9aadb6;
@@ -213,7 +261,7 @@
   font: inherit;
 }
 
-.advantage-page form button {
+.advantage-inputs form button {
   width: fit-content;
   min-height: 2.75rem;
   padding: 0.65rem 1.25rem;
@@ -226,8 +274,16 @@
   cursor: pointer;
 }
 
-.advantage-page form button:hover {
+.advantage-inputs form button:hover {
   background: #104c40;
+}
+
+.analysis-validation-errors {
+  padding: 1rem;
+  border: 1px solid #d7a09d;
+  border-radius: 0.5rem;
+  background: #fff9f8;
+  color: #762f2a;
 }
 
 .advantage-errors {
@@ -236,7 +292,7 @@
   color: #762f2a;
 }
 
-.advantage-errors h2 {
+.advantage-errors h3 {
   color: #762f2a;
 }
 
@@ -250,6 +306,7 @@
 }
 
 .advantage-table-scroll {
+  width: 100%;
   max-width: 100%;
   overflow: auto;
   border: 1px solid #d5e0e4;
@@ -258,7 +315,7 @@
 
 .advantage-table {
   width: 100%;
-  min-width: 42rem;
+  min-width: 62rem;
   border-collapse: separate;
   border-spacing: 0;
   font-variant-numeric: tabular-nums;
@@ -321,12 +378,46 @@
     grid-template-columns: 1fr;
   }
 
-  .advantage-app__navigation {
-    gap: 0.5rem;
-    padding: 0.75rem 1rem;
-  }
-
   .advantage-app__navigation button {
     flex: 1 1 12rem;
   }
+}
+
+@media (max-width: 900px) {
+  .advantage-app__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.retirement-benefit-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow: auto;
+  border: 1px solid #d5e0e4;
+  border-radius: 0.5rem;
+}
+
+.retirement-benefit-table {
+  width: 100%;
+  min-width: 62rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.retirement-benefit-table th,
+.retirement-benefit-table td {
+  padding: 0.75rem 1rem;
+  border: 1px solid #d5e0e4;
+  white-space: nowrap;
+}
+
+.retirement-benefit-table th {
+  background: #e4eef1;
+  color: #243f4c;
+  text-align: left;
+}
+
+.retirement-benefit-table td {
+  color: #243f4c;
 }

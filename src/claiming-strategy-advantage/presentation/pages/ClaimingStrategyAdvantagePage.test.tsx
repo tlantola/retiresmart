@@ -1,13 +1,35 @@
 // @vitest-environment jsdom
 
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import type { GenerateRetirementBenefitMatrixRequest } from '../../../retirement-analysis-matrix/application/models/GenerateRetirementBenefitMatrixModels';
+import { CLAIMING_AGES } from '../../../retirement-analysis-matrix/domain/rules/BenefitRules';
 import { ClaimingStrategyAdvantagePage } from './ClaimingStrategyAdvantagePage';
 
+function createRequest(): GenerateRetirementBenefitMatrixRequest {
+  return {
+    expectedLifeExpectancyAge: 90,
+    estimates: CLAIMING_AGES.map((age) => ({
+      age,
+      monthlyBenefitAmount: 1500 + (age - 62) * 100,
+    })),
+  };
+}
+
 describe('ClaimingStrategyAdvantagePage', () => {
-  it('uses the default comparison ages and generates the advantage matrix', () => {
-    render(<ClaimingStrategyAdvantagePage />);
+  it('renders the shared request results and emits advantage control changes', () => {
+    const onBaselineClaimingAgeChange = vi.fn();
+    const onAdvantageClaimingAgesChange = vi.fn();
+    const { container } = render(
+      <ClaimingStrategyAdvantagePage
+        request={createRequest()}
+        baselineClaimingAge={62}
+        advantageClaimingAges={CLAIMING_AGES}
+        onBaselineClaimingAgeChange={onBaselineClaimingAgeChange}
+        onAdvantageClaimingAgesChange={onAdvantageClaimingAgesChange}
+      />,
+    );
 
     expect(
       (screen.getByLabelText('Baseline claiming age') as HTMLSelectElement)
@@ -18,24 +40,17 @@ describe('ClaimingStrategyAdvantagePage', () => {
         .getAllByRole('checkbox')
         .every((checkbox) => (checkbox as HTMLInputElement).checked),
     ).toBe(true);
-
-    for (let claimingAge = 62; claimingAge <= 70; claimingAge += 1) {
-      fireEvent.change(
-        screen.getByLabelText(
-          new RegExp(`Monthly Benefit at Age ${claimingAge}:`),
-        ),
-        {
-          target: { value: String(1500 + (claimingAge - 62) * 100) },
-        },
-      );
-    }
-
-    fireEvent.click(screen.getByRole('button', { name: 'Calculate' }));
-
     expect(screen.getByRole('table')).toBeTruthy();
-    expect(screen.getAllByText('+$57,600').length).toBeGreaterThan(0);
-    expect(
-      screen.getByRole('heading', { name: 'Benefit advantage by age' }),
-    ).toBeTruthy();
+    expect(container.querySelector('form')).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('Baseline claiming age'), {
+      target: { value: '67' },
+    });
+    fireEvent.click(screen.getByLabelText('Claim at age 62'));
+
+    expect(onBaselineClaimingAgeChange).toHaveBeenCalledWith(67);
+    expect(onAdvantageClaimingAgesChange).toHaveBeenCalledWith(
+      CLAIMING_AGES.filter((age) => age !== 62),
+    );
   });
 });

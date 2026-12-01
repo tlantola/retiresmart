@@ -1,27 +1,22 @@
-import { useState } from 'react';
-
 import type { GenerateRetirementBenefitMatrixRequest } from '../../application/models/GenerateRetirementBenefitMatrixModels';
 import type { PersonalizedMonthlyRetirementBenefitEstimate } from '../../domain/models/RetirementBenefitModels';
-import {
-  DEFAULT_ANALYSIS_END_AGE,
-  CLAIMING_AGES,
-} from '../../domain/rules/BenefitRules';
+import { CLAIMING_AGES } from '../../domain/rules/BenefitRules';
 
 interface BenefitInputFormProps {
+  benefitAmounts: Record<number, string>;
+  expectedLifeExpectancyAge: string;
+  onBenefitAmountChange: (age: number, amount: string) => void;
+  onExpectedLifeExpectancyAgeChange: (age: string) => void;
   onCalculate: (request: GenerateRetirementBenefitMatrixRequest) => void;
 }
 
-export function BenefitInputForm({ onCalculate }: BenefitInputFormProps) {
-  const [expectedLifeExpectancyAge, setExpectedLifeExpectancyAge] =
-    useState<string>(String(DEFAULT_ANALYSIS_END_AGE));
-
-  const [benefitAmounts, setBenefitAmounts] = useState<Record<number, string>>(
-    Object.fromEntries(CLAIMING_AGES.map((age) => [age, ''])) as Record<
-      number,
-      string
-    >,
-  );
-
+export function BenefitInputForm({
+  benefitAmounts,
+  expectedLifeExpectancyAge,
+  onBenefitAmountChange,
+  onExpectedLifeExpectancyAgeChange,
+  onCalculate,
+}: BenefitInputFormProps) {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -51,12 +46,7 @@ export function BenefitInputForm({ onCalculate }: BenefitInputFormProps) {
               id={`benefit-${age}`}
               type="number"
               value={benefitAmounts[age]}
-              onChange={(e) =>
-                setBenefitAmounts({
-                  ...benefitAmounts,
-                  [age]: e.target.value,
-                })
-              }
+              onChange={(e) => onBenefitAmountChange(age, e.target.value)}
             />
           </div>
         ))}{' '}
@@ -71,7 +61,7 @@ export function BenefitInputForm({ onCalculate }: BenefitInputFormProps) {
           id="expectedLifeExpectancyAge"
           type="number"
           value={expectedLifeExpectancyAge}
-          onChange={(e) => setExpectedLifeExpectancyAge(e.target.value)}
+          onChange={(e) => onExpectedLifeExpectancyAgeChange(e.target.value)}
         />
       </div>
       <button type="submit">Calculate</button>

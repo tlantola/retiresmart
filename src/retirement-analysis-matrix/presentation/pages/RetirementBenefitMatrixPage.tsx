@@ -1,46 +1,40 @@
-import { useState } from 'react';
+import { useMemo } from 'react';
 
 import type { GenerateRetirementBenefitMatrixRequest } from '../../application/models/GenerateRetirementBenefitMatrixModels';
-import type { RetirementBenefitMatrix } from '../../domain/models/RetirementBenefitModels';
-
-import { BenefitInputForm } from '../components/BenefitInputForm';
-import { RetirementBenefitMatrixTable } from '../components/RetirementBenefitMatrixTable';
 import { generateRetirementBenefitMatrix } from '../../application/services/GenerateRetirementBenefitMatrix';
+import { RetirementBenefitMatrixTable } from '../components/RetirementBenefitMatrixTable';
 
-export function RetirementBenefitMatrixPage() {
-  const [matrix, setMatrix] = useState<RetirementBenefitMatrix | null>(null);
-  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+interface RetirementBenefitMatrixPageProps {
+  request: GenerateRetirementBenefitMatrixRequest | null;
+}
 
-  const handleCalculate = (request: GenerateRetirementBenefitMatrixRequest) => {
-    const response = generateRetirementBenefitMatrix(request);
-
-    if (!response.isSuccessful) {
-      setValidationErrors(response.validationErrors);
-      setMatrix(null);
-      return;
-    }
-
-    setValidationErrors([]);
-    setMatrix(response.matrix);
-  };
+export function RetirementBenefitMatrixPage({
+  request,
+}: RetirementBenefitMatrixPageProps) {
+  const response = useMemo(
+    () => (request ? generateRetirementBenefitMatrix(request) : null),
+    [request],
+  );
 
   return (
-    <>
-      <h1>RetireSmart</h1>
+    <section aria-label="Retirement benefit matrix results">
+      {!response && (
+        <p>Enter your retirement inputs above and select Calculate to begin.</p>
+      )}
 
-      <BenefitInputForm onCalculate={handleCalculate} />
-
-      {validationErrors.length > 0 && (
-        <div style={{ color: 'red' }}>
+      {response && !response.isSuccessful && (
+        <div className="analysis-validation-errors" role="alert">
           <ul>
-            {validationErrors.map((error) => (
-              <li key={error}>{error}</li>
+            {response.validationErrors.map((error, index) => (
+              <li key={`${error}-${index}`}>{error}</li>
             ))}
           </ul>
         </div>
       )}
 
-      {matrix && <RetirementBenefitMatrixTable matrix={matrix} />}
-    </>
+      {response?.isSuccessful && (
+        <RetirementBenefitMatrixTable matrix={response.matrix} />
+      )}
+    </section>
   );
 }

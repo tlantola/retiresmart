@@ -1,52 +1,45 @@
-import { useState } from 'react';
+import { useMemo } from 'react';
 
 import type { GenerateRetirementBenefitMatrixRequest } from '../../../retirement-analysis-matrix/application/models/GenerateRetirementBenefitMatrixModels';
-import { BenefitInputForm } from '../../../retirement-analysis-matrix/presentation/components/BenefitInputForm';
-import {
-  CLAIMING_AGES,
-  MINIMUM_CLAIMING_AGE,
-} from '../../../retirement-analysis-matrix/domain/rules/BenefitRules';
-import type {
-  GenerateClaimingStrategyAdvantageMatrixRequest,
-  GenerateClaimingStrategyAdvantageMatrixResponse,
-} from '../../application/models/GenerateClaimingStrategyAdvantageMatrixModels';
+import { CLAIMING_AGES } from '../../../retirement-analysis-matrix/domain/rules/BenefitRules';
+import type { GenerateClaimingStrategyAdvantageMatrixRequest } from '../../application/models/GenerateClaimingStrategyAdvantageMatrixModels';
 import { generateClaimingStrategyAdvantageMatrix } from '../../application/services/GenerateClaimingStrategyAdvantageMatrix';
 import { ClaimingStrategyAdvantageMatrixTable } from '../components/ClaimingStrategyAdvantageMatrixTable';
 
-export function ClaimingStrategyAdvantagePage() {
-  const [baselineClaimingAge, setBaselineClaimingAge] =
-    useState<number>(MINIMUM_CLAIMING_AGE);
-  const [advantageClaimingAges, setAdvantageClaimingAges] = useState<number[]>([
-    ...CLAIMING_AGES,
-  ]);
-  const [response, setResponse] =
-    useState<GenerateClaimingStrategyAdvantageMatrixResponse | null>(null);
+interface ClaimingStrategyAdvantagePageProps {
+  request: GenerateRetirementBenefitMatrixRequest | null;
+  baselineClaimingAge: number;
+  advantageClaimingAges: number[];
+  onBaselineClaimingAgeChange: (claimingAge: number) => void;
+  onAdvantageClaimingAgesChange: (claimingAges: number[]) => void;
+}
 
-  const handleCalculate = (
-    benefitRequest: GenerateRetirementBenefitMatrixRequest,
-  ) => {
-    const request: GenerateClaimingStrategyAdvantageMatrixRequest = {
-      ...benefitRequest,
+export function ClaimingStrategyAdvantagePage({
+  request,
+  baselineClaimingAge,
+  advantageClaimingAges,
+  onBaselineClaimingAgeChange,
+  onAdvantageClaimingAgesChange,
+}: ClaimingStrategyAdvantagePageProps) {
+  const response = useMemo(() => {
+    if (!request) {
+      return null;
+    }
+
+    const advantageRequest: GenerateClaimingStrategyAdvantageMatrixRequest = {
+      ...request,
       baselineClaimingAge,
       advantageClaimingAges,
     };
 
-    setResponse(generateClaimingStrategyAdvantageMatrix(request));
-  };
-
-  const toggleAdvantageClaimingAge = (claimingAge: number) => {
-    setAdvantageClaimingAges((currentAges) =>
-      currentAges.includes(claimingAge)
-        ? currentAges.filter((age) => age !== claimingAge)
-        : [...currentAges, claimingAge].sort((first, second) => first - second),
-    );
-  };
+    return generateClaimingStrategyAdvantageMatrix(advantageRequest);
+  }, [request, baselineClaimingAge, advantageClaimingAges]);
 
   return (
     <section className="advantage-page">
       <header className="advantage-page__heading">
         <p className="advantage-page__eyebrow">Retirement planning analysis</p>
-        <h1>Claiming Strategy Advantage</h1>
+        <h2>Claiming Strategy Advantage</h2>
         <p>
           Compare cumulative retirement benefits at each projection age against
           a baseline claiming age.
@@ -57,7 +50,7 @@ export function ClaimingStrategyAdvantagePage() {
         className="advantage-settings"
         aria-labelledby="advantage-settings-heading"
       >
-        <h2 id="advantage-settings-heading">Comparison settings</h2>
+        <h3 id="advantage-settings-heading">Comparison settings</h3>
         <div className="advantage-settings__fields">
           <div className="advantage-settings__baseline">
             <label htmlFor="baseline-claiming-age">Baseline claiming age</label>
@@ -65,7 +58,7 @@ export function ClaimingStrategyAdvantagePage() {
               id="baseline-claiming-age"
               value={baselineClaimingAge}
               onChange={(event) =>
-                setBaselineClaimingAge(Number(event.target.value))
+                onBaselineClaimingAgeChange(Number(event.target.value))
               }
             >
               {CLAIMING_AGES.map((claimingAge) => (
@@ -85,7 +78,17 @@ export function ClaimingStrategyAdvantagePage() {
                   <input
                     type="checkbox"
                     checked={advantageClaimingAges.includes(claimingAge)}
-                    onChange={() => toggleAdvantageClaimingAge(claimingAge)}
+                    onChange={() =>
+                      onAdvantageClaimingAgesChange(
+                        advantageClaimingAges.includes(claimingAge)
+                          ? advantageClaimingAges.filter(
+                              (age) => age !== claimingAge,
+                            )
+                          : [...advantageClaimingAges, claimingAge].sort(
+                              (first, second) => first - second,
+                            ),
+                      )
+                    }
                   />
                   Claim at age {claimingAge}
                 </label>
@@ -94,16 +97,9 @@ export function ClaimingStrategyAdvantagePage() {
           </fieldset>
         </div>
         <p className="advantage-settings__hint">
-          Set these options, enter your monthly benefit estimates below, then
-          select Calculate.
+          Set these options, then select Calculate in Shared retirement inputs
+          above.
         </p>
-      </section>
-
-      <section
-        className="advantage-inputs"
-        aria-label="Monthly retirement benefit estimates"
-      >
-        <BenefitInputForm onCalculate={handleCalculate} />
       </section>
 
       {response && !response.isSuccessful && (
@@ -112,9 +108,9 @@ export function ClaimingStrategyAdvantagePage() {
           role="alert"
           aria-labelledby="advantage-errors-heading"
         >
-          <h2 id="advantage-errors-heading">
+          <h3 id="advantage-errors-heading">
             Review your claiming strategy details
-          </h2>
+          </h3>
           <ul>
             {response.validationErrors.map((error, index) => (
               <li key={`${error}-${index}`}>{error}</li>
@@ -128,7 +124,7 @@ export function ClaimingStrategyAdvantagePage() {
           className="advantage-results"
           aria-labelledby="advantage-results-heading"
         >
-          <h2 id="advantage-results-heading">Benefit advantage by age</h2>
+          <h3 id="advantage-results-heading">Benefit advantage by age</h3>
           <p>
             Positive amounts indicate more cumulative benefits than the
             baseline. Negative amounts indicate fewer.
@@ -138,6 +134,9 @@ export function ClaimingStrategyAdvantagePage() {
             matrix={response.claimingStrategyAdvantageMatrix}
           />
         </section>
+      )}
+      {!response && (
+        <p>Enter your retirement inputs above and select Calculate to begin.</p>
       )}
     </section>
   );

@@ -21,8 +21,13 @@ export function RetirementBenefitMatrixTable({
     <>
       <h3>Retirement Benefit Matrix</h3>
 
-      <div>
-        <table border={1}>
+      <div
+        className="retirement-benefit-table-scroll"
+        role="region"
+        aria-label="Retirement benefit matrix"
+        tabIndex={0}
+      >
+        <table className="retirement-benefit-table">
           <thead>
             <tr>
               <th>Age / Claiming Age</th>
