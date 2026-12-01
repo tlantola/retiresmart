@@ -97,11 +97,13 @@ Preferred pattern:
 ```text
 PersonalizedMonthlyRetirementBenefitEstimate
                     ↓
-         RetirementBenefitMatrix
+            RetirementBenefitMatrix
                     ↓
-      ClaimingStrategyAdvantageMatrix
+        ClaimingStrategyAdvantageMatrix
                     ↓
-         ClaimingStrategyComparison
+        ClaimingStrategyAdvantageInsights
+                    ↓
+        ClaimingStrategyComparison
 ```
 
 Favor deriving analyses from existing domain objects over creating duplicate calculations.

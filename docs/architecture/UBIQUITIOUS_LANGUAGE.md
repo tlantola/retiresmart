@@ -280,6 +280,34 @@ RetirementBenefitMatrix
 
 This artifact serves as the foundation for future claiming strategy analyses.
 
+### Baseline Claiming Age
+
+The claiming age used as the comparison reference when generating a ClaimingStrategyAdvantageMatrix.
+
+Example:
+Baseline Claiming Age = 62
+
+All advantage values are calculated relative to this strategy.
+
+### Advantage Claiming Age
+
+A claiming age being compared against the Baseline Claiming Age within a ClaimingStrategyAdvantageMatrix.
+
+Example:
+Baseline = 62
+Advantage Claiming Age = 67
+
+The matrix shows how claiming at 67 compares with claiming at 62.
+
+### Break-Even Transition
+
+The first positive advantage value that occurs after a prior negative advantage value for a specific claiming strategy.
+
+Purpose:
+Identifies the projection age at which delaying benefits becomes financially advantageous.
+
+Break-even transitions are strategy-specific and belong to the associated claiming-age column.
+
 ---
 
 ## ClaimingStrategyAdvantageInsights
