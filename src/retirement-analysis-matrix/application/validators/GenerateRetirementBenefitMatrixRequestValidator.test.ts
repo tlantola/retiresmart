@@ -144,4 +144,36 @@ describe('GenerateRetirementBenefitMatrixRequestValidator', () => {
 
     expect(result.isValid).toBe(false);
   });
+
+  it('returns an error when claiming ages are not sequential', () => {
+    const request = {
+      expectedLifeExpectancyAge: 90,
+      estimates: createCompleteEstimateSet(),
+    };
+
+    request.estimates[2].age = 65;
+
+    const result = validateGenerateRetirementBenefitMatrixRequest(request);
+
+    expect(result.errors).toContain('Expected claiming age 64 but found 65.');
+  });
+
+  it('returns an error when life expectancy is before a claiming age', () => {
+    const request = {
+      expectedLifeExpectancyAge: 65,
+      estimates: createCompleteEstimateSet(),
+    };
+
+    const result = validateGenerateRetirementBenefitMatrixRequest(request);
+
+    expect(result.errors).toContain(
+      'Projection end age must be greater than or equal to claiming age 66.',
+    );
+  });
+
+  it('throws when an incomplete estimate set is provided', () => {
+    expect(() => createCompleteEstimateSet([2000, 2100])).toThrow(
+      'A complete claiming age estimate set requires 9 estimates.',
+    );
+  });
 });
