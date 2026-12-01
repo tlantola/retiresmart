@@ -1,18 +1,18 @@
 import type {
   BenefitDifferenceAmount,
-  ClaimingStrategyDifferenceMatrix,
-} from '../models/ClaimingStrategyComparisonMatrixModels';
+  ClaimingStrategyAdvantageMatrix,
+} from '../models/ClaimingStrategyAdvantageMatrixModels';
 
 import type {
   Age,
   RetirementBenefitMatrix,
 } from '../../../retirement-analysis-matrix/domain/models/RetirementBenefitModels';
 
-export function calculateClaimingStrategyComparisonMatrix(
+export function calculateClaimingStrategyAdvantageMatrix(
   retirementBenefitMatrix: RetirementBenefitMatrix,
   baselineClaimingAge: Age,
-  comparisonClaimingAges: Age[],
-): ClaimingStrategyDifferenceMatrix {
+  advantageClaimingAges: Age[],
+): ClaimingStrategyAdvantageMatrix {
   const projectionAges = getProjectionAges(retirementBenefitMatrix);
 
   const values: BenefitDifferenceAmount[][] = [];
@@ -24,7 +24,7 @@ export function calculateClaimingStrategyComparisonMatrix(
       retirementBenefitMatrix.claimingAgeBenefits[baselineClaimingAge]
         ?.cumulativeBenefitAmountByAge[projectionAge] ?? 0;
 
-    for (const claimingAge of comparisonClaimingAges) {
+    for (const claimingAge of advantageClaimingAges) {
       const currentBenefitAmount =
         retirementBenefitMatrix.claimingAgeBenefits[claimingAge]
           ?.cumulativeBenefitAmountByAge[projectionAge] ?? 0;
@@ -37,7 +37,7 @@ export function calculateClaimingStrategyComparisonMatrix(
 
   return {
     projectionAges,
-    claimingAges: [...comparisonClaimingAges],
+    claimingAges: [...advantageClaimingAges],
     values,
   };
 }

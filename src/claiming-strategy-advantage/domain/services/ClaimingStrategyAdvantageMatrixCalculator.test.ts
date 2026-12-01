@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 
-import { calculateClaimingStrategyComparisonMatrix } from './ClaimingStrategyComparisonMatrixCalculator';
+import { calculateClaimingStrategyAdvantageMatrix } from './ClaimingStrategyAdvantageMatrixCalculator';
 
-describe('ClaimingStrategyComparisonMatrixCalculator', () => {
+describe('ClaimingStrategyAdvantageMatrixCalculator', () => {
   it('calculates benefit differences relative to a baseline claiming age', () => {
     const retirementBenefitMatrix = {
       claimingAgeBenefits: {
@@ -24,7 +24,7 @@ describe('ClaimingStrategyComparisonMatrixCalculator', () => {
       },
     };
 
-    const matrix = calculateClaimingStrategyComparisonMatrix(
+    const matrix = calculateClaimingStrategyAdvantageMatrix(
       retirementBenefitMatrix,
       62,
       [62, 63],
@@ -62,7 +62,7 @@ describe('ClaimingStrategyComparisonMatrixCalculator', () => {
       },
     };
 
-    const matrix = calculateClaimingStrategyComparisonMatrix(
+    const matrix = calculateClaimingStrategyAdvantageMatrix(
       retirementBenefitMatrix,
       62,
       [62, 63],
@@ -73,7 +73,7 @@ describe('ClaimingStrategyComparisonMatrixCalculator', () => {
     expect(matrix.values[2][0]).toBe(0);
   });
 
-  it('supports arbitrary comparison claiming age ranges', () => {
+  it('supports arbitrary Advantage claiming age ranges', () => {
     const retirementBenefitMatrix = {
       claimingAgeBenefits: {
         64: {
@@ -110,7 +110,7 @@ describe('ClaimingStrategyComparisonMatrixCalculator', () => {
       },
     };
 
-    const matrix = calculateClaimingStrategyComparisonMatrix(
+    const matrix = calculateClaimingStrategyAdvantageMatrix(
       retirementBenefitMatrix,
       64,
       [64, 65, 66, 67, 68],

@@ -2,7 +2,7 @@ import type { Age } from '../../../retirement-analysis-matrix/domain/models/Reti
 
 export type BenefitDifferenceAmount = number;
 
-export interface ClaimingStrategyDifferenceMatrix {
+export interface ClaimingStrategyAdvantageMatrix {
   projectionAges: Age[];
   claimingAges: Age[];
   values: BenefitDifferenceAmount[][];
