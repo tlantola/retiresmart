@@ -1,4 +1,5 @@
 import { calculateClaimingStrategyAdvantageMatrix } from '../../domain/services/ClaimingStrategyAdvantageMatrixCalculator';
+import { calculateClaimingStrategyAdvantageInsights } from '../../domain/services/ClaimingStrategyAdvantageInsightsCalculator';
 import { calculateRetirementBenefitMatrix } from '../../../retirement-analysis-matrix/domain/services/RetirementBenefitMatrixCalculator';
 
 import type {
@@ -30,10 +31,16 @@ export function generateClaimingStrategyAdvantageMatrix(
       request.baselineClaimingAge,
       request.advantageClaimingAges,
     );
+  const insights = calculateClaimingStrategyAdvantageInsights(
+    claimingStrategyAdvantageMatrix,
+    request.baselineClaimingAge,
+    request.expectedLifeExpectancyAge,
+  );
 
   return {
     isSuccessful: true,
     retirementBenefitMatrix,
     claimingStrategyAdvantageMatrix,
+    insights,
   };
 }

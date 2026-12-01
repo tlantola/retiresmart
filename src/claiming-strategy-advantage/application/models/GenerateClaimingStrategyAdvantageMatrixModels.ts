@@ -3,7 +3,10 @@ import type {
   PersonalizedMonthlyRetirementBenefitEstimate,
   RetirementBenefitMatrix,
 } from '../../../retirement-analysis-matrix/domain/models/RetirementBenefitModels';
-import type { ClaimingStrategyAdvantageMatrix } from '../../domain/models/ClaimingStrategyAdvantageMatrixModels';
+import type {
+  ClaimingStrategyAdvantageInsights,
+  ClaimingStrategyAdvantageMatrix,
+} from '../../domain/models/ClaimingStrategyAdvantageMatrixModels';
 
 export interface GenerateClaimingStrategyAdvantageMatrixRequest {
   expectedLifeExpectancyAge: Age;
@@ -16,6 +19,7 @@ export interface GenerateClaimingStrategyAdvantageMatrixSuccess {
   isSuccessful: true;
   retirementBenefitMatrix: RetirementBenefitMatrix;
   claimingStrategyAdvantageMatrix: ClaimingStrategyAdvantageMatrix;
+  insights: ClaimingStrategyAdvantageInsights;
 }
 
 export interface GenerateClaimingStrategyAdvantageMatrixFailure {

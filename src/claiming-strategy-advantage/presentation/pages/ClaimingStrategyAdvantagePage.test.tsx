@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { GenerateRetirementBenefitMatrixRequest } from '../../../retirement-analysis-matrix/application/models/GenerateRetirementBenefitMatrixModels';
@@ -41,6 +41,21 @@ describe('ClaimingStrategyAdvantagePage', () => {
         .every((checkbox) => (checkbox as HTMLInputElement).checked),
     ).toBe(true);
     expect(screen.getByRole('table')).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Largest lifetime advantage' }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('heading', {
+        name: 'Best claiming strategy at age 90',
+      }),
+    ).toBeTruthy();
+    expect(
+      container.querySelectorAll('.advantage-insights article'),
+    ).toHaveLength(2);
+    expect(
+      screen.getByRole('columnheader', { name: /Claim at age 62.*Break-even/ }),
+    ).toBeTruthy();
+    expect(screen.getByText(/Break-even transitions:/)).toBeTruthy();
     expect(container.querySelector('form')).toBeNull();
 
     fireEvent.change(screen.getByLabelText('Baseline claiming age'), {
@@ -52,5 +67,43 @@ describe('ClaimingStrategyAdvantagePage', () => {
     expect(onAdvantageClaimingAgesChange).toHaveBeenCalledWith(
       CLAIMING_AGES.filter((age) => age !== 62),
     );
+  });
+
+  it('displays all tied optimal strategies at life expectancy', () => {
+    const request = createRequest();
+    const monthlyBenefitsByAge: Record<number, number> = {
+      62: 168,
+      63: 175,
+      64: 182,
+      65: 189,
+      66: 196,
+      67: 203,
+      68: 213,
+      69: 222,
+      70: 232,
+    };
+    request.estimates = request.estimates.map((estimate) => ({
+      ...estimate,
+      monthlyBenefitAmount: monthlyBenefitsByAge[estimate.age],
+    }));
+
+    const { container } = render(
+      <ClaimingStrategyAdvantagePage
+        request={request}
+        baselineClaimingAge={62}
+        advantageClaimingAges={[67, 70]}
+        onBaselineClaimingAgeChange={vi.fn()}
+        onAdvantageClaimingAgesChange={vi.fn()}
+      />,
+    );
+
+    const insights = within(
+      within(container).getByRole('region', { name: 'Key insights' }),
+    );
+
+    expect(insights.getByText('Tied optimal strategies')).toBeTruthy();
+    expect(insights.getByText('Claim at age 62')).toBeTruthy();
+    expect(insights.getByText('Claim at age 67')).toBeTruthy();
+    expect(insights.getByText('Claim at age 70')).toBeTruthy();
   });
 });

@@ -6,6 +6,13 @@ import type { GenerateClaimingStrategyAdvantageMatrixRequest } from '../../appli
 import { generateClaimingStrategyAdvantageMatrix } from '../../application/services/GenerateClaimingStrategyAdvantageMatrix';
 import { ClaimingStrategyAdvantageMatrixTable } from '../components/ClaimingStrategyAdvantageMatrixTable';
 
+const currencyFormatter = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 0,
+  signDisplay: 'exceptZero',
+});
+
 interface ClaimingStrategyAdvantagePageProps {
   request: GenerateRetirementBenefitMatrixRequest | null;
   baselineClaimingAge: number;
@@ -125,14 +132,97 @@ export function ClaimingStrategyAdvantagePage({
           aria-labelledby="advantage-results-heading"
         >
           <h3 id="advantage-results-heading">Benefit advantage by age</h3>
-          <p>
-            Positive amounts indicate more cumulative benefits than the
-            baseline. Negative amounts indicate fewer.
-          </p>
+          <section className="advantage-insights" aria-label="Key insights">
+            <article className="advantage-insight">
+              <h4>Largest lifetime advantage</h4>
+              {response.insights.largestLifetimeAdvantage ? (
+                <>
+                  <p className="advantage-insight__amount advantage-positive">
+                    {currencyFormatter.format(
+                      response.insights.largestLifetimeAdvantage
+                        .advantageAmount,
+                    )}
+                  </p>
+                  <ul>
+                    {response.insights.largestLifetimeAdvantage.positions.map(
+                      ({ claimingAge, projectionAge }) => (
+                        <li key={`${claimingAge}-${projectionAge}`}>
+                          Claim at age {claimingAge} by age {projectionAge}
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                </>
+              ) : (
+                <p>No advantage over the baseline was observed.</p>
+              )}
+            </article>
+            <article className="advantage-insight">
+              <h4>
+                Best claiming strategy at age{' '}
+                {request?.expectedLifeExpectancyAge}
+              </h4>
+              <p className="advantage-insight__strategy-label">
+                {response.insights.bestStrategiesAtLifeExpectancy.claimingAges
+                  .length > 1
+                  ? 'Tied optimal strategies'
+                  : 'Optimal strategy'}
+              </p>
+              <ul className="advantage-insight__strategies">
+                {response.insights.bestStrategiesAtLifeExpectancy.claimingAges.map(
+                  (claimingAge) => (
+                    <li key={claimingAge}>Claim at age {claimingAge}</li>
+                  ),
+                )}
+              </ul>
+              <p className="advantage-insight__detail">
+                {currencyFormatter.format(
+                  response.insights.bestStrategiesAtLifeExpectancy
+                    .advantageAmount,
+                )}{' '}
+                compared with the baseline at age{' '}
+                {request?.expectedLifeExpectancyAge}.
+              </p>
+            </article>
+          </section>
+          <div className="advantage-explanation">
+            <h4>Understanding This Matrix</h4>
+
+            <p>
+              <strong>Negative values:</strong> Claiming earlier has produced
+              more total lifetime income so far.
+            </p>
+
+            <p>
+              <strong>Positive values:</strong> Delaying benefits has recovered
+              the missed payments and is now producing more total lifetime
+              income.
+            </p>
+
+            <p>
+              <strong>Zero values:</strong> The selected strategy and the
+              baseline strategy are tied.
+            </p>
+
+            <p>
+              <strong>Row maximum:</strong> The highest value at each projection
+              age is highlighted in green and bold. Tied values share the
+              highlight.
+            </p>
+
+            <p>
+              <strong>Break-even transitions:</strong> For each strategy, the
+              first transition from negative to positive marks the age at which
+              delaying benefits becomes financially advantageous. The transition
+              is highlighted in that strategy's column. A dashed outline
+              distinguishes it from the row-maximum highlight.
+            </p>
+          </div>
           <ClaimingStrategyAdvantageMatrixTable
             baselineClaimingAge={baselineClaimingAge}
             matrix={response.claimingStrategyAdvantageMatrix}
-          />
+            breakEvenTransitions={response.insights.breakEvenTransitions}
+          />{' '}
         </section>
       )}
       {!response && (

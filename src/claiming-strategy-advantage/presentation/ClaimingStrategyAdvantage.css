@@ -305,6 +305,69 @@
   margin: -0.5rem 0 1rem;
 }
 
+.advantage-insights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.advantage-insight {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #d5e0e4;
+  border-radius: 0.55rem;
+  background: #f7f9fa;
+}
+
+.advantage-insight h4 {
+  margin: 0 0 0.75rem;
+  color: #243f4c;
+  font-size: 1rem;
+}
+
+.advantage-insight p {
+  margin: 0.4rem 0;
+  line-height: 1.5;
+}
+
+.advantage-insight ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  color: #344f5b;
+}
+
+.advantage-insight__amount {
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.advantage-insight__amount.advantage-positive {
+  color: #145a37;
+}
+
+.advantage-insight p.advantage-insight__strategy-label {
+  margin-bottom: 0.25rem;
+  color: #145a37;
+  font-weight: 800;
+}
+
+.advantage-insight .advantage-insight__strategies {
+  margin-top: 0;
+  color: #145a37;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.advantage-insight .advantage-insight__strategies li + li {
+  margin-top: 0.2rem;
+}
+
+.advantage-insight__detail {
+  color: #526873;
+}
+
 .advantage-table-scroll {
   width: 100%;
   max-width: 100%;
@@ -343,6 +406,17 @@
   font-size: 0.9rem;
 }
 
+.advantage-table thead th span {
+  display: block;
+}
+
+.advantage-table .advantage-table__break-even {
+  margin-top: 0.4rem;
+  color: #526873;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
 .advantage-table thead th:first-child,
 .advantage-table tbody th {
   text-align: left;
@@ -373,8 +447,23 @@
   color: #344f5b;
 }
 
+.retirement-benefit-table td.matrix-cell--row-maximum,
+.advantage-table td.matrix-cell--row-maximum {
+  background-color: #90ee90;
+  font-weight: bold;
+}
+
+.advantage-table td.advantage-break-even {
+  outline: 2px dashed #5b3b82;
+  outline-offset: -3px;
+}
+
 @media (max-width: 700px) {
   .advantage-settings__fields {
+    grid-template-columns: 1fr;
+  }
+
+  .advantage-insights {
     grid-template-columns: 1fr;
   }
 

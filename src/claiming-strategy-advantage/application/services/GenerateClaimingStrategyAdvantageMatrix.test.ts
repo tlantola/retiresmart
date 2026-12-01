@@ -48,6 +48,10 @@ describe('GenerateClaimingStrategyAdvantageMatrix', () => {
     expect(response.claimingStrategyAdvantageMatrix.projectionAges).toContain(
       70,
     );
+    expect(response.insights.bestStrategiesAtLifeExpectancy).toEqual({
+      claimingAges: [62],
+      advantageAmount: 0,
+    });
   });
 
   it('returns validation errors without generating the matrices', () => {

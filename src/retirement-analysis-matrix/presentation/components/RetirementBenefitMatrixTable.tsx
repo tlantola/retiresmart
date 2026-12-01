@@ -1,4 +1,5 @@
 import type { RetirementBenefitMatrix } from '../../domain/models/RetirementBenefitModels';
+import { findMaximumValueIndices } from '../../../shared/presentation/findMaximumValueIndices';
 
 interface RetirementBenefitMatrixTableProps {
   matrix: RetirementBenefitMatrix;
@@ -40,39 +41,33 @@ export function RetirementBenefitMatrixTable({
 
           <tbody>
             {projectionAges.map((projectionAge) => {
-              const valuesForAge = projections
-                .map(
+              const maximumValueIndices = findMaximumValueIndices(
+                projections.map(
                   (projection) =>
                     projection.cumulativeBenefitAmountByAge[
                       Number(projectionAge)
                     ],
-                )
-                .filter((value): value is number => value !== undefined);
-
-              const maximumValue = Math.max(...valuesForAge);
+                ),
+              );
 
               return (
                 <tr key={projectionAge}>
                   <td>{projectionAge}</td>
 
-                  {projections.map((projection) => {
+                  {projections.map((projection, projectionIndex) => {
                     const value =
                       projection.cumulativeBenefitAmountByAge[
                         Number(projectionAge)
                       ];
 
-                    const isOptimalStrategy =
-                      value !== undefined && value === maximumValue;
-
                     return (
                       <td
                         key={projection.claimingAge}
-                        style={{
-                          backgroundColor: isOptimalStrategy
-                            ? '#90EE90'
-                            : undefined,
-                          fontWeight: isOptimalStrategy ? 'bold' : undefined,
-                        }}
+                        className={
+                          maximumValueIndices.has(projectionIndex)
+                            ? 'matrix-cell--row-maximum'
+                            : undefined
+                        }
                       >
                         {value === undefined
                           ? ''

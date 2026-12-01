@@ -282,6 +282,33 @@ This artifact serves as the foundation for future claiming strategy analyses.
 
 ---
 
+## ClaimingStrategyAdvantageInsights
+
+A domain-derived summary of the ClaimingStrategyAdvantageMatrix.
+
+### Contains
+
+- The first break-even transition, if any, for each claiming-age strategy.
+- The largest positive advantage found across the matrix and all positions
+  where that amount occurs.
+- All tied best claiming strategies at the selected life expectancy.
+
+### Purpose
+
+Answers:
+
+> At which projection age does each strategy first become advantageous, what
+> is the largest advantage in the projection, and which strategy or tied
+> strategies are best at my expected life expectancy?
+
+Break-even ages are specific to their claiming-age strategy; they are not
+collapsed into one global break-even age.
+
+This artifact is derived from the existing advantage matrix and does not
+recalculate retirement benefits.
+
+---
+
 ## Claiming Strategy Advantage Projection
 
 A future analysis view derived from the Claiming Strategy Advantage Matrix.

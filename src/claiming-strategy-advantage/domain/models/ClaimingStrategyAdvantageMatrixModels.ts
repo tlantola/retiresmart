@@ -7,3 +7,29 @@ export interface ClaimingStrategyAdvantageMatrix {
   claimingAges: Age[];
   values: BenefitDifferenceAmount[][];
 }
+
+export interface ClaimingStrategyBreakEvenTransition {
+  claimingAge: Age;
+  projectionAge: Age;
+}
+
+export interface ClaimingStrategyAdvantagePosition {
+  claimingAge: Age;
+  projectionAge: Age;
+}
+
+export interface LargestLifetimeAdvantage {
+  advantageAmount: BenefitDifferenceAmount;
+  positions: ClaimingStrategyAdvantagePosition[];
+}
+
+export interface BestStrategiesAtLifeExpectancy {
+  claimingAges: Age[];
+  advantageAmount: BenefitDifferenceAmount;
+}
+
+export interface ClaimingStrategyAdvantageInsights {
+  breakEvenTransitions: ClaimingStrategyBreakEvenTransition[];
+  largestLifetimeAdvantage: LargestLifetimeAdvantage | null;
+  bestStrategiesAtLifeExpectancy: BestStrategiesAtLifeExpectancy;
+}
